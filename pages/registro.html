@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta | SeguriCampus</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/responsive.css">
+    <link rel="stylesheet" href="../styles/interiores.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="../index.html" class="brand">SeguriCampus</a>
+        <a href="../index.html" class="back-link">Volver al inicio</a>
+    </header>
+
+    <main class="access-page">
+        <section class="access-card register-card">
+            <div class="logo-circle">SC</div>
+
+            <h1>Crear una cuenta</h1>
+            <p class="subtitle">
+                Regístrate para formar parte de SeguriCampus.
+            </p>
+
+            <form id="registerForm">
+
+                <label for="nombre">Nombres y apellidos</label>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    placeholder="Escribe tu nombre completo"
+                    required
+                >
+
+                <label for="correo">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    placeholder="ejemplo@correo.com"
+                    required
+                >
+
+                <label for="contrasena">Contraseña</label>
+                <input
+                    type="password"
+                    id="contrasena"
+                    name="contrasena"
+                    placeholder="Crea una contraseña"
+                    minlength="8"
+                    required
+                >
+
+                <label for="confirmar">Confirmar contraseña</label>
+                <input
+                    type="password"
+                    id="confirmar"
+                    name="confirmar"
+                    placeholder="Repite tu contraseña"
+                    minlength="8"
+                    required
+                >
+
+                <label for="rol">Tipo de cuenta</label>
+                <select id="rol" name="rol" required>
+                    <option value="">Selecciona una opción</option>
+                    <option value="estudiante">Estudiante</option>
+                    <option value="docente">Docente</option>
+                </select>
+
+                <p class="security-note">
+                    Las cuentas de administrador serán creadas
+                    únicamente por el responsable de la plataforma.
+                </p>
+
+                <label class="terms">
+                    <input type="checkbox" id="aceptar" required>
+                    Acepto las condiciones de uso y privacidad.
+                </label>
+
+                <button type="submit" class="btn-primary full-button">
+                    Crear mi cuenta
+                </button>
+
+            </form>
+
+            <p class="form-message" id="mensaje"></p>
+
+            <div class="form-footer">
+                ¿Ya tienes una cuenta?
+                <a href="login.html">Inicia sesión</a>
+            </div>
+
+            <p class="demo-note">
+                Formulario de demostración. El registro real se
+                implementará con Supabase Auth.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("registerForm");
+        const mensaje = document.getElementById("mensaje");
+
+        formulario.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const contrasena =
+                document.getElementById("contrasena").value;
+
+            const confirmar =
+                document.getElementById("confirmar").value;
+
+            if (contrasena !== confirmar) {
+                mensaje.textContent = "Las contraseñas no coinciden.";
+                return;
+            }
+
+            mensaje.textContent =
+                "El formulario está preparado. El registro se conectará con Supabase en la siguiente etapa.";
+        });
+    </script>
+
+</body>
+</html>

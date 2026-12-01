@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | SeguriCampus</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/responsive.css">
+    <link rel="stylesheet" href="../styles/interiores.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="../index.html" class="brand">SeguriCampus</a>
+        <a href="../index.html" class="back-link">Volver al inicio</a>
+    </header>
+
+    <main class="access-page">
+        <section class="access-card">
+            <div class="logo-circle">SC</div>
+
+            <h1>¡Bienvenido de nuevo!</h1>
+            <p class="subtitle">
+                Ingresa tus datos para acceder a SeguriCampus.
+            </p>
+
+            <form id="loginForm">
+                <label for="correo">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    placeholder="ejemplo@correo.com"
+                    required
+                >
+
+                <label for="contrasena">Contraseña</label>
+                <input
+                    type="password"
+                    id="contrasena"
+                    name="contrasena"
+                    placeholder="Escribe tu contraseña"
+                    required
+                >
+
+                <div class="form-options">
+                    <label class="remember">
+                        <input type="checkbox" id="recordar">
+                        Recordarme
+                    </label>
+
+                    <a href="#" id="recuperar">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <button type="submit" class="btn-primary full-button">
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <p class="form-message" id="mensaje"></p>
+
+            <div class="form-footer">
+                ¿Todavía no tienes una cuenta?
+                <a href="registro.html">Regístrate aquí</a>
+            </div>
+
+            <p class="demo-note">
+                Interfaz de demostración. El acceso real se conectará
+                posteriormente con Supabase.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("loginForm");
+        const mensaje = document.getElementById("mensaje");
+
+        formulario.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            mensaje.textContent =
+                "La pantalla está lista. El inicio de sesión se conectará con Supabase en la siguiente etapa.";
+        });
+
+        document.getElementById("recuperar").addEventListener(
+            "click",
+            function(event) {
+                event.preventDefault();
+
+                mensaje.textContent =
+                    "La recuperación de contraseña estará disponible al configurar Supabase Auth.";
+            }
+        );
+    </script>
+
+</body>
+</html>
