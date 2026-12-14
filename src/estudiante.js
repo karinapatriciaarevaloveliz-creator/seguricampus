@@ -11,14 +11,19 @@ import {
 
 const COURSE_TITLE =
     "Ética, Legislación y Ciudadanía Digital";
+const MIN_PASS_SCORE = 70;
 
 let currentUser = null;
+let studentFullName = "Estudiante";
 let currentCourse = null;
 let modules = [];
 let selectedModule = null;
 let currentAttempt = null;
 let currentQuestions = [];
 let assessmentFinished = false;
+let finalExamPassed = false;
+let bestFinalScore = null;
+let existingCertificate = null;
 
 // ==================================================
 // 2. ELEMENTOS HTML
@@ -59,6 +64,7 @@ async function initialize() {
         await loadStudentProfile();
         await loadCourses();
         await loadHistory();
+        await loadExistingCertificate();
 
         showSection("inicio");
 
@@ -92,8 +98,8 @@ async function loadStudentProfile() {
         throw new Error("Acceso no autorizado.");
     }
 
-    $("studentName").textContent =
-        data.full_name || "Estudiante";
+    studentFullName = data.full_name || "Estudiante";
+    $("studentName").textContent = studentFullName;
 }
 
 // ==================================================
@@ -128,6 +134,7 @@ function showSection(sectionId) {
 
     if (sectionId === "progreso") {
         loadHistory();
+        loadExistingCertificate();
     }
 
     if (sectionId === "modulos") {
@@ -245,12 +252,12 @@ async function loadCourses() {
         await loadModules();
     } else {
         modules = [];
-        $("totalModules").textContent = "0";
+        $("totalModules").textContent = "0 / 6";
     }
 }
 
 // ==================================================
-// 7. CARGAR LOS MÓDULOS
+// 7. CARGAR LOS MÓDULOS Y SU PROGRESO (RPC)
 // ==================================================
 
 async function loadModules() {
@@ -264,25 +271,70 @@ async function loadModules() {
     }
 
     modulesContainer.innerHTML =
-        "<p class='loading'>Cargando módulos...</p>";
+        "<p class='loading'>Cargando módulos y progreso...</p>";
 
-    const { data, error } = await supabase
-        .from("modules")
-        .select("id, course_id, title, content, position")
-        .eq("course_id", currentCourse.id)
-        .order("position");
+    const [modulesRes, progressRes] = await Promise.all([
+        supabase
+            .from("modules")
+            .select("id, course_id, title, content, position")
+            .eq("course_id", currentCourse.id)
+            .order("position"),
+        supabase.rpc("get_module_progress")
+    ]);
 
-    if (error) throw error;
+    if (modulesRes.error) throw modulesRes.error;
+    if (progressRes.error) throw progressRes.error;
 
-    modules = data || [];
+    const rawModules = modulesRes.data || [];
+    const progressList = progressRes.data?.modules || [];
+    const progressMap = new Map(
+        progressList.map(item => [Number(item.id), item])
+    );
 
-    $("totalModules").textContent = modules.length;
+    modules = rawModules.map((mod, idx) => {
+        const prog = progressMap.get(Number(mod.id));
+        return {
+            ...mod,
+            best_score: prog?.best_score ?? null,
+            passed: Boolean(prog?.passed),
+            unlocked: prog ? Boolean(prog.unlocked) : idx === 0
+        };
+    });
 
+    updateProgressionUI();
     renderModules();
 }
 
+function updateProgressionUI() {
+    const totalCount = modules.length || 6;
+    const passedCount = modules.filter(m => m.passed).length;
+
+    $("totalModules").textContent = `${passedCount} / ${totalCount}`;
+    $("certModulesStatus").textContent = `${passedCount} / ${totalCount} aprobados`;
+
+    const finalBtn = $("startFinalExam");
+    const finalStatus = $("finalExamStatus");
+
+    if (totalCount === 6 && passedCount === 6) {
+        finalStatus.textContent =
+            "✅ ¡Has aprobado los 6 módulos con al menos 70/100! Ya puedes rendir el examen final.";
+        finalBtn.disabled = false;
+        finalBtn.className = "secondary-btn";
+        finalBtn.textContent = "Comenzar examen final (20 preguntas)";
+    } else {
+        const remaining = Math.max(0, totalCount - passedCount);
+        finalStatus.textContent =
+            `Progreso actual: ${passedCount} de ${totalCount} módulos aprobados. Te faltan ${remaining} módulo(s) con nota mínima de 70/100.`;
+        finalBtn.disabled = true;
+        finalBtn.className = "disabled-btn";
+        finalBtn.textContent = "🔒 Examen final bloqueado";
+    }
+
+    updateCertificateUI();
+}
+
 // ==================================================
-// 8. MOSTRAR LOS MÓDULOS
+// 8. MOSTRAR LOS MÓDULOS CON BLOQUEO PROGRESIVO
 // ==================================================
 
 function renderModules() {
@@ -303,31 +355,75 @@ function renderModules() {
     modules.forEach((module, index) => {
 
         const card = document.createElement("article");
-
         card.className = "module-card";
 
-        const title = document.createElement("h3");
+        if (module.passed) {
+            card.classList.add("passed");
+        } else if (!module.unlocked) {
+            card.classList.add("locked");
+        }
 
-        title.textContent =
-            `${index + 1}. ${module.title}`;
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+
+        if (module.passed) {
+            badge.classList.add("passed");
+            badge.textContent = "✅ Aprobado";
+        } else if (module.unlocked) {
+            badge.textContent = "🔓 Disponible";
+        } else {
+            badge.classList.add("locked");
+            badge.textContent = "🔒 Bloqueado";
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = `${index + 1}. ${module.title}`;
 
         const description = document.createElement("p");
 
-        description.textContent =
-            "Estudia el contenido y después realiza la evaluación.";
+        if (module.passed) {
+            description.textContent =
+                "Módulo aprobado. Puedes volver a leerlo o mejorar tu calificación.";
+        } else if (module.unlocked) {
+            description.textContent =
+                "Estudia el contenido y aprueba su evaluación con mínimo 70/100.";
+        } else {
+            description.textContent =
+                "Aprueba el módulo anterior con al menos 70/100 para desbloquear este contenido.";
+        }
+
+        const scoreInfo = document.createElement("div");
+        scoreInfo.className = "score-note";
+
+        if (module.best_score !== null && module.best_score !== undefined) {
+            scoreInfo.textContent =
+                `Mejor calificación: ${Number(module.best_score).toFixed(2)} / 100`;
+        } else if (module.unlocked) {
+            scoreInfo.textContent = "Sin intentos registrados";
+        }
 
         const studyButton = document.createElement("button");
 
-        studyButton.className = "primary-btn";
-        studyButton.textContent = "Estudiar módulo";
+        if (module.unlocked) {
+            studyButton.className = "primary-btn";
+            studyButton.textContent = module.passed
+                ? "Repasar módulo"
+                : "Estudiar módulo";
 
-        studyButton.addEventListener("click", () => {
+            studyButton.addEventListener("click", () => {
+                openModule(module);
+            });
+        } else {
+            studyButton.className = "disabled-btn";
+            studyButton.disabled = true;
+            studyButton.textContent = "🔒 Bloqueado";
+        }
 
-            openModule(module);
-
-        });
-
-        card.append(title, description, studyButton);
+        card.append(badge, title, description);
+        if (scoreInfo.textContent) {
+            card.appendChild(scoreInfo);
+        }
+        card.appendChild(studyButton);
 
         modulesContainer.appendChild(card);
 
@@ -340,6 +436,14 @@ function renderModules() {
 
 function openModule(module) {
 
+    if (!module.unlocked) {
+        showMessage(
+            "Debes aprobar el módulo anterior con al menos 70/100 para acceder.",
+            true
+        );
+        return;
+    }
+
     selectedModule = module;
 
     modulesContainer.classList.add("hidden");
@@ -347,6 +451,18 @@ function openModule(module) {
     moduleViewer.classList.remove("hidden");
 
     $("moduleTitle").textContent = module.title;
+
+    const bestBadge = $("moduleBestScore");
+    if (module.best_score !== null && module.best_score !== undefined) {
+        bestBadge.classList.remove("hidden");
+        bestBadge.className = module.passed
+            ? "status-badge passed"
+            : "status-badge";
+        bestBadge.textContent =
+            `Mejor nota: ${Number(module.best_score).toFixed(2)} / 100`;
+    } else {
+        bestBadge.classList.add("hidden");
+    }
 
     $("moduleContent").textContent =
         module.content || "Este módulo todavía no tiene contenido.";
@@ -438,10 +554,10 @@ async function startAssessment(moduleId = null) {
         $("assessmentTitle").textContent =
             moduleId === null
                 ? "Examen final del curso"
-                : "Evaluación: " + selectedModule.title;
+                : "Evaluación: " + (selectedModule?.title || "Módulo");
 
         $("assessmentDescription").textContent =
-            `Responde las ${expectedCount} preguntas y envía tu evaluación cuando termines.`;
+            `Responde las ${expectedCount} preguntas y envía tu evaluación cuando termines (mínimo 70/100 para aprobar).`;
 
         renderQuestions(currentQuestions);
 
@@ -450,6 +566,7 @@ async function startAssessment(moduleId = null) {
         console.error("Error iniciando evaluación:", error);
 
         questionsContainer.innerHTML = "";
+        $("assessmentForm").classList.add("hidden");
 
         assessmentResult.innerHTML =
             `<div class="error">${escapeHTML(error.message)}</div>`;
@@ -610,16 +727,20 @@ $("assessmentForm").addEventListener(
                 throw new Error("La calificación recibida no es válida.");
             }
 
+            const passed = score >= MIN_PASS_SCORE;
+
             assessmentResult.innerHTML = `
-                <div class="result">
-                    <h2>¡Evaluación completada!</h2>
+                <div class="result ${passed ? "" : "warning"}">
+                    <h2>${passed ? "¡Evaluación aprobada!" : "Evaluación no aprobada"}</h2>
 
                     <h1 style="margin:15px 0;">
                         ${score.toFixed(2)} / 100
                     </h1>
 
                     <p>
-                        Tu calificación fue guardada correctamente.
+                        ${passed
+                            ? "Alcanzaste la nota mínima de 70/100. Tu avance se ha actualizado."
+                            : "Necesitas al menos 70/100 para aprobar. Puedes repasar el contenido e intentarlo nuevamente."}
                     </p>
 
                     <p style="margin-top:10px;">
@@ -629,6 +750,7 @@ $("assessmentForm").addEventListener(
                 </div>
             `;
 
+            await loadModules();
             await loadHistory();
 
             console.log(
@@ -659,10 +781,12 @@ $("assessmentForm").addEventListener(
 
 $("startFinalExam").addEventListener("click", async () => {
 
-    if (!currentCourse || modules.length !== 6) {
+    const passedCount = modules.filter(m => m.passed).length;
+
+    if (!currentCourse || modules.length !== 6 || passedCount !== 6) {
 
         showMessage(
-            "El curso debe tener sus seis módulos disponibles.",
+            "Debes aprobar los seis módulos con al menos 70/100 antes de iniciar el examen final.",
             true
         );
 
@@ -702,6 +826,7 @@ async function loadHistory() {
             )
         `)
         .eq("student_id", currentUser.id)
+        .not("completed_at", "is", null)
         .order("completed_at", {
             ascending: false
         });
@@ -721,13 +846,25 @@ async function loadHistory() {
     $("totalAttempts").textContent = attempts.length;
     $("historyCount").textContent = attempts.length;
 
+    const finalScores = attempts
+        .filter(a => a.module_id === null && a.score !== null)
+        .map(a => Number(a.score))
+        .filter(s => Number.isFinite(s));
+
+    bestFinalScore = finalScores.length
+        ? Math.max(...finalScores)
+        : null;
+    finalExamPassed = bestFinalScore !== null && bestFinalScore >= MIN_PASS_SCORE;
+
+    updateCertificateUI();
+
     if (!attempts.length) {
 
         $("averageScore").textContent = "0/100";
         $("bestScore").textContent = "0/100";
 
         historyContainer.innerHTML =
-            "<p class='empty'>Todavía no has realizado evaluaciones.</p>";
+            "<p class='empty'>Todavía no has completado evaluaciones.</p>";
 
         return;
     }
@@ -762,6 +899,7 @@ async function loadHistory() {
             <tr>
                 <th>Evaluación</th>
                 <th>Calificación</th>
+                <th>Estado</th>
                 <th>Fecha</th>
             </tr>
         </thead>
@@ -781,21 +919,20 @@ async function loadHistory() {
         const nameCell = document.createElement("td");
         nameCell.textContent = name;
 
+        const scoreNum = Number(attempt.score);
+        const passed = Number.isFinite(scoreNum) && scoreNum >= MIN_PASS_SCORE;
+
         const scoreCell = document.createElement("td");
+        scoreCell.className = passed ? "score" : "score low";
+        scoreCell.textContent = `${scoreNum.toFixed(2)} / 100`;
 
-        scoreCell.className = "score";
-
-        scoreCell.textContent =
-            attempt.score === null
-                ? "Pendiente"
-                : `${Number(attempt.score).toFixed(2)} / 100`;
+        const statusCell = document.createElement("td");
+        statusCell.textContent = passed ? "Aprobado" : "No aprobado";
 
         const dateCell = document.createElement("td");
+        dateCell.textContent = formatDate(attempt.completed_at);
 
-        dateCell.textContent =
-            formatDate(attempt.completed_at);
-
-        row.append(nameCell, scoreCell, dateCell);
+        row.append(nameCell, scoreCell, statusCell, dateCell);
 
         tbody.appendChild(row);
 
@@ -807,7 +944,151 @@ async function loadHistory() {
 }
 
 // ==================================================
-// 15. FUNCIONES AUXILIARES
+// 15. CERTIFICADO OFICIAL Y VERIFICACIÓN POR CÓDIGO
+// ==================================================
+
+async function loadExistingCertificate() {
+    if (!currentUser || !currentCourse) return;
+
+    const { data, error } = await supabase
+        .from("certificates")
+        .select("id, certificate_code, issued_at")
+        .eq("student_id", currentUser.id)
+        .eq("course_id", currentCourse.id)
+        .maybeSingle();
+
+    if (!error && data) {
+        existingCertificate = data;
+        renderCertificateCard(data);
+    }
+
+    updateCertificateUI();
+}
+
+function updateCertificateUI() {
+    const passedCount = modules.filter(m => m.passed).length;
+    const allModulesPassed = modules.length === 6 && passedCount === 6;
+
+    const finalStatusEl = $("certFinalStatus");
+    if (finalExamPassed) {
+        finalStatusEl.textContent = `Aprobado (${bestFinalScore.toFixed(2)} / 100)`;
+    } else if (bestFinalScore !== null) {
+        finalStatusEl.textContent = `No aprobado (${bestFinalScore.toFixed(2)} / 100)`;
+    } else {
+        finalStatusEl.textContent = "Pendiente";
+    }
+
+    const issueBtn = $("issueCertificateBtn");
+
+    if (existingCertificate) {
+        issueBtn.disabled = false;
+        issueBtn.className = "primary-btn";
+        issueBtn.textContent = "🎓 Certificado emitido (ver abajo)";
+        return;
+    }
+
+    if (allModulesPassed && finalExamPassed) {
+        issueBtn.disabled = false;
+        issueBtn.className = "secondary-btn";
+        issueBtn.textContent = "🎓 Emitir mi certificado oficial";
+    } else {
+        issueBtn.disabled = true;
+        issueBtn.className = "disabled-btn";
+        issueBtn.textContent = "🔒 Completa los requisitos para emitir certificado";
+    }
+}
+
+function renderCertificateCard(certData) {
+    $("certStudentName").textContent = studentFullName;
+    $("certCourseTitle").textContent =
+        currentCourse?.title || COURSE_TITLE;
+    $("certCodeDisplay").textContent = certData.certificate_code;
+    $("certIssuedDate").textContent = formatDate(certData.issued_at);
+
+    $("certificatePreview").classList.remove("hidden");
+}
+
+$("issueCertificateBtn").addEventListener("click", async () => {
+    try {
+        const btn = $("issueCertificateBtn");
+        btn.disabled = true;
+        btn.textContent = "Validando aprobación en Supabase...";
+
+        const { data, error } = await supabase.rpc(
+            "issue_course_certificate"
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.certificate_code) {
+            throw new Error("No se recibió un código de certificado válido.");
+        }
+
+        existingCertificate = data;
+        renderCertificateCard(data);
+        updateCertificateUI();
+
+        showMessage(
+            `¡Certificado emitido correctamente! Código: ${data.certificate_code}`,
+            false
+        );
+    } catch (error) {
+        console.error("Error emitiendo certificado:", error);
+        updateCertificateUI();
+        showMessage(error.message, true);
+    }
+});
+
+$("printCertificateBtn").addEventListener("click", () => {
+    window.print();
+});
+
+$("verifyCodeBtn").addEventListener("click", async () => {
+    const rawCode = $("verifyCodeInput").value.trim();
+    const resultBox = $("verifyCodeResult");
+
+    if (!rawCode) {
+        resultBox.innerHTML =
+            `<div class="error">Ingresa un código de certificado para verificar.</div>`;
+        return;
+    }
+
+    try {
+        resultBox.innerHTML =
+            `<p class="loading">Consultando autenticidad...</p>`;
+
+        const { data, error } = await supabase.rpc(
+            "validate_certificate",
+            { p_certificate_code: rawCode }
+        );
+
+        if (error) throw error;
+
+        if (data && data.valid) {
+            resultBox.innerHTML = `
+                <div class="result">
+                    <strong>✅ Certificado auténtico y verificado</strong><br>
+                    Código: <strong>${escapeHTML(data.certificate_code)}</strong><br>
+                    Curso: ${escapeHTML(data.course_title)}<br>
+                    Emitido el: ${escapeHTML(formatDate(data.issued_at))}
+                </div>
+            `;
+        } else {
+            resultBox.innerHTML = `
+                <div class="error">
+                    ❌ El código ingresado no corresponde a ningún certificado emitido en SeguriCampus.
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error("Error verificando código:", error);
+        resultBox.innerHTML =
+            `<div class="error">${escapeHTML(error.message)}</div>`;
+    }
+});
+
+// ==================================================
+// 16. FUNCIONES AUXILIARES
 // ==================================================
 
 function formatDate(value) {
@@ -860,7 +1141,7 @@ function showMessage(message, isError = false) {
 }
 
 // ==================================================
-// 16. INICIAR APLICACIÓN
+// 17. INICIAR APLICACIÓN
 // ==================================================
 
 initialize();
