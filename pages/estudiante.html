@@ -16,7 +16,9 @@
             --blanco: #ffffff;
             --borde: #dce3ec;
             --verde: #198754;
+            --verde-claro: #e8f5ed;
             --rojo: #dc3545;
+            --gris: #64748b;
         }
 
         * {
@@ -182,7 +184,7 @@
             display: grid;
             grid-template-columns: repeat(
                 auto-fill,
-                minmax(230px, 1fr)
+                minmax(250px, 1fr)
             );
             gap: 18px;
         }
@@ -198,6 +200,16 @@
             gap: 12px;
         }
 
+        .module-card.locked {
+            background: #f8fafc;
+            border-style: dashed;
+            opacity: 0.9;
+        }
+
+        .module-card.passed {
+            border-left: 5px solid var(--verde);
+        }
+
         .course-card h3,
         .module-card h3 {
             color: var(--azul);
@@ -211,14 +223,32 @@
             line-height: 1.6;
         }
 
-        .area-tag {
+        .area-tag,
+        .status-badge {
             display: inline-block;
             background: var(--azul-claro);
             color: var(--azul);
-            padding: 5px 9px;
+            padding: 5px 10px;
             font-size: 12px;
+            font-weight: bold;
             border-radius: 20px;
             width: fit-content;
+        }
+
+        .status-badge.passed {
+            background: var(--verde-claro);
+            color: var(--verde);
+        }
+
+        .status-badge.locked {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .score-note {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--texto);
         }
 
         .primary-btn {
@@ -250,9 +280,10 @@
             background: #e2e8f0;
             color: #64748b;
             border: none;
-            padding: 11px;
+            padding: 11px 16px;
             border-radius: 7px;
             cursor: not-allowed;
+            margin-top: auto;
         }
 
         .module-content {
@@ -308,8 +339,13 @@
             padding: 20px;
             border-radius: 9px;
             margin-top: 20px;
-            background: #e8f5ed;
+            background: var(--verde-claro);
             color: #17643b;
+        }
+
+        .result.warning {
+            background: #fff3cd;
+            color: #856404;
         }
 
         .error {
@@ -322,10 +358,89 @@
 
         .info {
             background: var(--azul-claro);
-            padding: 15px;
+            color: var(--azul);
+            padding: 14px;
             border-radius: 8px;
             margin: 15px 0;
             line-height: 1.6;
+        }
+
+        .cert-requirements {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .req-pill {
+            background: #f8fafc;
+            border: 1px solid var(--borde);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .certificate-box {
+            margin-top: 20px;
+            background: #ffffff;
+            border: 4px double var(--azul);
+            border-radius: 12px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(18, 62, 112, 0.08);
+        }
+
+        .certificate-box .cert-header {
+            color: var(--azul);
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .certificate-box h1 {
+            color: var(--azul);
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        .certificate-box .cert-student {
+            font-size: 24px;
+            color: #1e293b;
+            border-bottom: 2px solid var(--naranja);
+            display: inline-block;
+            padding: 4px 24px;
+            margin: 12px 0 18px;
+        }
+
+        .certificate-box .cert-course {
+            color: var(--azul);
+            font-size: 19px;
+            margin: 10px 0 18px;
+        }
+
+        .certificate-box .cert-meta {
+            font-size: 13px;
+            color: #475569;
+            margin-top: 18px;
+            line-height: 1.7;
+        }
+
+        .verify-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .verify-row input {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 12px;
+            border: 1px solid var(--borde);
+            border-radius: 7px;
+            font: inherit;
         }
 
         .table-container {
@@ -355,6 +470,10 @@
         .score {
             font-weight: bold;
             color: var(--verde);
+        }
+
+        .score.low {
+            color: var(--rojo);
         }
 
         .empty {
@@ -416,6 +535,32 @@
 
             .topbar {
                 padding: 15px;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #certificatePreview,
+            #certificatePreview * {
+                visibility: visible;
+            }
+
+            #certificatePreview {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                box-shadow: none;
+                border: 6px double #123e70;
+                padding: 40px;
+            }
+
+            #printCertificateBtn {
+                display: none !important;
             }
         }
     </style>
@@ -489,12 +634,12 @@
                 </div>
 
                 <div class="stat-card">
-                    <small>Módulos disponibles</small>
-                    <h2 id="totalModules">0</h2>
+                    <small>Módulos aprobados (≥ 70/100)</small>
+                    <h2 id="totalModules">0 / 6</h2>
                 </div>
 
                 <div class="stat-card">
-                    <small>Evaluaciones realizadas</small>
+                    <small>Evaluaciones completadas</small>
                     <h2 id="totalAttempts">0</h2>
                 </div>
 
@@ -503,13 +648,12 @@
             <div class="card">
                 <h3>Comienza tu aprendizaje</h3>
                 <p style="margin: 12px 0; line-height: 1.6;">
-                    Consulta el catálogo de asignaturas y accede
-                    al curso principal de Ética, Legislación
-                    y Ciudadanía Digital.
+                    Consulta el catálogo de asignaturas y avanza módulo por módulo
+                    en Ética, Legislación y Ciudadanía Digital (nota mínima 70/100).
                 </p>
 
-                <button class="primary-btn" data-go="catalogo">
-                    Explorar asignaturas
+                <button class="primary-btn" data-go="modulos">
+                    Ir a mis módulos
                 </button>
             </div>
 
@@ -536,7 +680,7 @@
             <h1 class="page-title">Mis módulos</h1>
 
             <p class="subtitle" id="courseSubtitle">
-                Ética, Legislación y Ciudadanía Digital.
+                Ética, Legislación y Ciudadanía Digital · Aprueba cada módulo con al menos 70/100 para desbloquear el siguiente.
             </p>
 
             <div id="modulesContainer" class="cards-grid">
@@ -546,7 +690,7 @@
             <div id="moduleViewer" class="hidden">
 
                 <div class="actions">
-                    <button class="primary-btn" id="backModules">
+                    <button class="primary-btn" id="backModules" style="margin-top: 0;">
                         ← Volver a módulos
                     </button>
 
@@ -554,11 +698,14 @@
                         class="secondary-btn"
                         id="evaluateModule"
                     >
-                        Evaluar este módulo
+                        Evaluar este módulo (5 preguntas)
                     </button>
                 </div>
 
-                <h2 id="moduleTitle" class="page-title"></h2>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <h2 id="moduleTitle" class="page-title" style="margin-bottom: 0;"></h2>
+                    <span id="moduleBestScore" class="status-badge hidden"></span>
+                </div>
 
                 <div id="moduleContent" class="module-content">
                 </div>
@@ -574,7 +721,7 @@
 
             <p class="subtitle">
                 Demuestra tus conocimientos mediante preguntas
-                seleccionadas aleatoriamente.
+                seleccionadas aleatoriamente (nota mínima de aprobación: 70/100).
             </p>
 
             <div class="card">
@@ -582,7 +729,7 @@
                 <h3>Evaluaciones por módulo</h3>
 
                 <p style="margin: 12px 0; line-height: 1.6;">
-                    Cada evaluación contiene cinco preguntas
+                    Cada evaluación contiene cinco preguntas aleatorias
                     correspondientes al módulo seleccionado.
                 </p>
 
@@ -601,14 +748,20 @@
 
                 <p style="margin: 12px 0; line-height: 1.6;">
                     Evaluación general con veinte preguntas
-                    aleatorias de los seis módulos.
+                    aleatorias de los seis módulos. Se habilita al aprobar
+                    los 6 módulos con al menos 70/100.
                 </p>
 
+                <div id="finalExamStatus" class="info">
+                    Verificando requisitos de aprobación...
+                </div>
+
                 <button
-                    class="secondary-btn"
+                    class="disabled-btn"
                     id="startFinalExam"
+                    disabled
                 >
-                    Comenzar examen final
+                    🔒 Examen final bloqueado
                 </button>
 
             </div>
@@ -639,20 +792,20 @@
 
         </section>
 
-        <!-- PROGRESO -->
+        <!-- PROGRESO Y CERTIFICADO -->
         <section id="progreso" class="section">
 
             <h1 class="page-title">Mi progreso académico</h1>
 
             <p class="subtitle">
-                Consulta tus calificaciones y el historial
+                Consulta tus calificaciones, emite tu certificado oficial y revisa el historial
                 de evaluaciones realizadas.
             </p>
 
             <div class="stats">
 
                 <div class="stat-card">
-                    <small>Intentos realizados</small>
+                    <small>Intentos completados</small>
                     <h2 id="historyCount">0</h2>
                 </div>
 
@@ -666,6 +819,76 @@
                     <h2 id="bestScore">0/100</h2>
                 </div>
 
+            </div>
+
+            <!-- CERTIFICADO DEL CURSO -->
+            <div class="card" style="margin-bottom: 25px;">
+                <h3>🎓 Certificación del curso</h3>
+                <p style="margin: 10px 0; line-height: 1.6; color: #64748b;">
+                    Al aprobar los 6 módulos y el examen final con al menos 70/100,
+                    podrás emitir y descargar tu certificado oficial en PDF.
+                </p>
+
+                <div class="cert-requirements">
+                    <div class="req-pill">
+                        <strong>Módulos (≥ 70/100):</strong>
+                        <span id="certModulesStatus">0 / 6 aprobados</span>
+                    </div>
+                    <div class="req-pill">
+                        <strong>Examen final (≥ 70/100):</strong>
+                        <span id="certFinalStatus">Pendiente</span>
+                    </div>
+                </div>
+
+                <button
+                    class="disabled-btn"
+                    id="issueCertificateBtn"
+                    disabled
+                >
+                    🔒 Completa los requisitos para emitir certificado
+                </button>
+
+                <div id="certificatePreview" class="certificate-box hidden">
+                    <div class="cert-header">
+                        Unidad Educativa Diez de Enero · SeguriCampus EVA
+                    </div>
+                    <h1>Certificado de Aprobación</h1>
+                    <p>Se otorga el presente certificado a:</p>
+                    <div class="cert-student" id="certStudentName">Estudiante</div>
+                    <p>Por haber aprobado satisfactoriamente el curso:</p>
+                    <div class="cert-course" id="certCourseTitle">
+                        Ética, Legislación y Ciudadanía Digital
+                    </div>
+                    <p>Cumpliendo con el puntaje mínimo institucional de 70/100 en los 6 módulos y examen final.</p>
+                    <div class="cert-meta">
+                        <div>Código de verificación oficial: <strong id="certCodeDisplay">SC-0000</strong></div>
+                        <div>Fecha de emisión: <span id="certIssuedDate">-</span></div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button type="button" class="primary-btn" id="printCertificateBtn">
+                            🖨️ Descargar / Imprimir certificado (PDF)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VERIFICADOR DE CERTIFICADOS -->
+            <div class="card" style="margin-bottom: 25px;">
+                <h3>🔍 Verificar autenticidad de un certificado</h3>
+                <p style="margin: 8px 0; font-size: 14px; color: #64748b;">
+                    Ingresa un código oficial (ejemplo: SC-...) para comprobar su validez en Supabase.
+                </p>
+                <div class="verify-row">
+                    <input
+                        type="text"
+                        id="verifyCodeInput"
+                        placeholder="Pega aquí el código del certificado (SC-...)"
+                    />
+                    <button type="button" class="primary-btn" id="verifyCodeBtn" style="margin-top: 0;">
+                        Verificar código
+                    </button>
+                </div>
+                <div id="verifyCodeResult"></div>
             </div>
 
             <h3 style="margin-bottom: 15px;">
