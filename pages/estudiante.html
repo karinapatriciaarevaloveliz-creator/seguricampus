@@ -1,95 +1,690 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel del estudiante | SeguriCampus</title>
-    <link rel="stylesheet" href="../styles/interiores.css">
+
+    <title>SeguriCampus | Panel del estudiante</title>
+
+    <style>
+        :root {
+            --azul: #123e70;
+            --azul-claro: #eaf2fb;
+            --naranja: #f47721;
+            --fondo: #f4f6fa;
+            --texto: #263445;
+            --blanco: #ffffff;
+            --borde: #dce3ec;
+            --verde: #198754;
+            --rojo: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .topbar {
+            background: var(--azul);
+            color: white;
+            padding: 17px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .brand span {
+            color: #ff9b4a;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            border: 1px solid white;
+            background: transparent;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 7px;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: var(--azul);
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+
+        .sidebar {
+            width: 235px;
+            background: white;
+            padding: 25px 15px;
+            border-right: 1px solid var(--borde);
+            flex-shrink: 0;
+        }
+
+        .sidebar h3 {
+            font-size: 13px;
+            color: #8290a0;
+            margin: 0 10px 15px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            border-radius: 7px;
+            color: var(--texto);
+            margin-bottom: 5px;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: var(--azul-claro);
+            color: var(--azul);
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 25px;
+            color: var(--azul);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #123e70, #2369a8);
+            color: white;
+            padding: 30px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 10px;
+            font-size: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card,
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 11px;
+            border: 1px solid var(--borde);
+        }
+
+        .stat-card small {
+            color: #718096;
+        }
+
+        .stat-card h2 {
+            color: var(--azul);
+            margin-top: 10px;
+            font-size: 27px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(230px, 1fr)
+            );
+            gap: 18px;
+        }
+
+        .course-card,
+        .module-card {
+            background: white;
+            padding: 20px;
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .course-card h3,
+        .module-card h3 {
+            color: var(--azul);
+            line-height: 1.4;
+        }
+
+        .course-card p,
+        .module-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .area-tag {
+            display: inline-block;
+            background: var(--azul-claro);
+            color: var(--azul);
+            padding: 5px 9px;
+            font-size: 12px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .primary-btn {
+            background: var(--azul);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            margin-top: auto;
+        }
+
+        .primary-btn:hover {
+            background: #20558d;
+        }
+
+        .secondary-btn {
+            background: var(--naranja);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+        }
+
+        .secondary-btn:hover {
+            background: #db6418;
+        }
+
+        .disabled-btn {
+            background: #e2e8f0;
+            color: #64748b;
+            border: none;
+            padding: 11px;
+            border-radius: 7px;
+            cursor: not-allowed;
+        }
+
+        .module-content {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 25px;
+            margin-top: 20px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .evaluation {
+            background: white;
+            border: 1px solid var(--borde);
+            padding: 25px;
+            border-radius: 11px;
+            margin-top: 20px;
+        }
+
+        .question-card {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .question-card h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .option {
+            display: flex;
+            gap: 10px;
+            padding: 11px;
+            margin-bottom: 7px;
+            background: #f7f9fc;
+            border-radius: 7px;
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        .option:hover {
+            background: var(--azul-claro);
+        }
+
+        .option input {
+            flex-shrink: 0;
+        }
+
+        .result {
+            padding: 20px;
+            border-radius: 9px;
+            margin-top: 20px;
+            background: #e8f5ed;
+            color: #17643b;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #a52834;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .info {
+            background: var(--azul-claro);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            border: 1px solid var(--borde);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        th {
+            background: var(--azul);
+            color: white;
+        }
+
+        .score {
+            font-weight: bold;
+            color: var(--verde);
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #718096;
+            text-align: center;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            color: #718096;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 800px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--borde);
+                padding: 10px;
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .sidebar h3 {
+                display: none;
+            }
+
+            .nav-btn {
+                white-space: nowrap;
+                width: auto;
+                margin: 0;
+            }
+
+            main {
+                padding: 20px 14px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="dashboard">
+<header class="topbar">
+    <div class="brand">
+        Seguri<span>Campus</span>
+    </div>
 
-    <header class="dashboard-header">
-        <a href="../index.html"><strong>SeguriCampus</strong></a>
-        <span>Panel del estudiante</span>
-        <a href="login.html" id="cerrarSesion">Cerrar sesión</a>
-    </header>
+    <div class="topbar-right">
+        <span id="studentName">Estudiante</span>
+        <button class="logout-btn" id="logoutBtn">
+            Cerrar sesión
+        </button>
+    </div>
+</header>
 
-    <main class="dashboard-content">
+<div class="layout">
 
-        <h1>¡Hola, estudiante!</h1>
-        <p>Bienvenido a tu espacio de aprendizaje virtual.</p>
+    <aside class="sidebar">
+        <h3>Menú principal</h3>
 
-        <section class="dashboard-grid">
+        <button class="nav-btn active" data-section="inicio">
+            🏠 Inicio
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Mis cursos</h3>
-                <p>Consulta las asignaturas en las que estás inscrito.</p>
-                <a href="#cursos">Ver mis cursos →</a>
-            </article>
+        <button class="nav-btn" data-section="catalogo">
+            📚 Catálogo
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Mi progreso</h3>
-                <p>Revisa tu avance académico y tus calificaciones.</p>
-                <a href="#progreso">Consultar progreso →</a>
-            </article>
+        <button class="nav-btn" data-section="modulos">
+            📖 Mis módulos
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Mis tareas</h3>
-                <p>Consulta actividades pendientes y entregadas.</p>
-                <a href="#tareas">Ver tareas →</a>
-            </article>
+        <button class="nav-btn" data-section="evaluaciones">
+            📝 Evaluaciones
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Certificados</h3>
-                <p>Consulta tus certificados de aprendizaje.</p>
-                <a href="#certificados">Ver certificados →</a>
-            </article>
+        <button class="nav-btn" data-section="progreso">
+            📊 Mi progreso
+        </button>
+    </aside>
+
+    <main>
+
+        <!-- INICIO -->
+        <section id="inicio" class="section active">
+
+            <div class="welcome">
+                <h1>¡Bienvenido a SeguriCampus!</h1>
+                <p>
+                    Tu espacio virtual para aprender,
+                    practicar y desarrollar tus conocimientos.
+                </p>
+            </div>
+
+            <h2 class="page-title">Mi actividad académica</h2>
+
+            <p class="subtitle">
+                Aquí puedes consultar un resumen de tu aprendizaje.
+            </p>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <small>Asignaturas disponibles</small>
+                    <h2 id="totalCourses">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Módulos disponibles</small>
+                    <h2 id="totalModules">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Evaluaciones realizadas</small>
+                    <h2 id="totalAttempts">0</h2>
+                </div>
+
+            </div>
+
+            <div class="card">
+                <h3>Comienza tu aprendizaje</h3>
+                <p style="margin: 12px 0; line-height: 1.6;">
+                    Consulta el catálogo de asignaturas y accede
+                    al curso principal de Ética, Legislación
+                    y Ciudadanía Digital.
+                </p>
+
+                <button class="primary-btn" data-go="catalogo">
+                    Explorar asignaturas
+                </button>
+            </div>
 
         </section>
 
-        <section class="dashboard-section" id="cursos">
-            <h2>Mis cursos</h2>
-            <ul>
-                <li>Ética, Legislación y Ciudadanía Digital</li>
-                <li>Seguridad Informática</li>
-                <li>Fundamentos de Computación</li>
-            </ul>
+        <!-- CATÁLOGO -->
+        <section id="catalogo" class="section">
+
+            <h1 class="page-title">Catálogo de asignaturas</h1>
+
+            <p class="subtitle">
+                Consulta las asignaturas disponibles en SeguriCampus.
+            </p>
+
+            <div id="coursesContainer" class="cards-grid">
+                <p class="loading">Cargando asignaturas...</p>
+            </div>
+
         </section>
 
-        <section class="dashboard-section" id="progreso">
-            <h2>Mi progreso académico</h2>
-            <p>Tu avance y tus calificaciones aparecerán aquí.</p>
-            <p><strong>Estado:</strong> Pendiente de conexión con la base de datos.</p>
+        <!-- MÓDULOS -->
+        <section id="modulos" class="section">
+
+            <h1 class="page-title">Mis módulos</h1>
+
+            <p class="subtitle" id="courseSubtitle">
+                Ética, Legislación y Ciudadanía Digital.
+            </p>
+
+            <div id="modulesContainer" class="cards-grid">
+                <p class="loading">Cargando módulos...</p>
+            </div>
+
+            <div id="moduleViewer" class="hidden">
+
+                <div class="actions">
+                    <button class="primary-btn" id="backModules">
+                        ← Volver a módulos
+                    </button>
+
+                    <button
+                        class="secondary-btn"
+                        id="evaluateModule"
+                    >
+                        Evaluar este módulo
+                    </button>
+                </div>
+
+                <h2 id="moduleTitle" class="page-title"></h2>
+
+                <div id="moduleContent" class="module-content">
+                </div>
+
+            </div>
+
         </section>
 
-        <section class="dashboard-section" id="tareas">
-            <h2>Tareas pendientes</h2>
-            <p>Aquí podrás consultar las actividades asignadas por tus docentes.</p>
+        <!-- EVALUACIONES -->
+        <section id="evaluaciones" class="section">
+
+            <h1 class="page-title">Evaluaciones</h1>
+
+            <p class="subtitle">
+                Demuestra tus conocimientos mediante preguntas
+                seleccionadas aleatoriamente.
+            </p>
+
+            <div class="card">
+
+                <h3>Evaluaciones por módulo</h3>
+
+                <p style="margin: 12px 0; line-height: 1.6;">
+                    Cada evaluación contiene cinco preguntas
+                    correspondientes al módulo seleccionado.
+                </p>
+
+                <button
+                    class="primary-btn"
+                    data-go="modulos"
+                >
+                    Seleccionar un módulo
+                </button>
+
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+
+                <h3>Examen final del curso</h3>
+
+                <p style="margin: 12px 0; line-height: 1.6;">
+                    Evaluación general con veinte preguntas
+                    aleatorias de los seis módulos.
+                </p>
+
+                <button
+                    class="secondary-btn"
+                    id="startFinalExam"
+                >
+                    Comenzar examen final
+                </button>
+
+            </div>
+
+            <div id="assessmentContainer" class="evaluation hidden">
+
+                <h2 id="assessmentTitle"></h2>
+
+                <p id="assessmentDescription" class="subtitle"></p>
+
+                <form id="assessmentForm">
+
+                    <div id="questionsContainer"></div>
+
+                    <button
+                        type="submit"
+                        class="primary-btn"
+                        id="submitAssessment"
+                    >
+                        Enviar respuestas
+                    </button>
+
+                </form>
+
+                <div id="assessmentResult"></div>
+
+            </div>
+
         </section>
 
-        <section class="dashboard-section" id="certificados">
-            <h2>Mis certificados</h2>
-            <p>Aquí aparecerán los certificados que hayas obtenido.</p>
+        <!-- PROGRESO -->
+        <section id="progreso" class="section">
+
+            <h1 class="page-title">Mi progreso académico</h1>
+
+            <p class="subtitle">
+                Consulta tus calificaciones y el historial
+                de evaluaciones realizadas.
+            </p>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <small>Intentos realizados</small>
+                    <h2 id="historyCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Promedio de calificaciones</small>
+                    <h2 id="averageScore">0/100</h2>
+                </div>
+
+                <div class="stat-card">
+                    <small>Mejor calificación</small>
+                    <h2 id="bestScore">0/100</h2>
+                </div>
+
+            </div>
+
+            <h3 style="margin-bottom: 15px;">
+                Historial de evaluaciones
+            </h3>
+
+            <div id="historyContainer" class="table-container">
+                <p class="loading">Cargando historial...</p>
+            </div>
+
         </section>
+
+        <div id="globalMessage" role="status" aria-live="polite"></div>
 
     </main>
 
-    <footer class="dashboard-footer">
-        SeguriCampus · Entorno Virtual de Aprendizaje
-    </footer>
-
 </div>
-    <script type="module">
-        import { requireRole, setupLogout } from "../src/guard.js";
 
-        const permitido = await requireRole("estudiante");
+<script type="module" src="../src/estudiante.js"></script>
 
-        if (permitido) {
-            setupLogout();
-        }
-    </script>
 </body>
 </html>
