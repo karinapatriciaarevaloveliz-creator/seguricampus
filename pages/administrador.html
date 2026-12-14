@@ -14,7 +14,7 @@
     <header class="dashboard-header">
         <a href="../index.html"><strong>SeguriCampus</strong></a>
         <span>Panel del administrador</span>
-        <a href="login.html">Cerrar sesión</a>
+        <a href="login.html" id="cerrarSesion">Cerrar sesión</a>
     </header>
 
     <main class="dashboard-content">
@@ -81,6 +81,16 @@
     </footer>
 
 </div>
+
+    <script type="module">
+        import { requireRole, setupLogout } from "../src/guard.js";
+
+        const permitido = await requireRole("administrador");
+
+        if (permitido) {
+            setupLogout();
+        }
+    </script>
 
 </body>
 </html>

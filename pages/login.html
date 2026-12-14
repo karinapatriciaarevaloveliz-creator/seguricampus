@@ -72,26 +72,74 @@
         </section>
     </main>
 
-    <script>
+
+    <script type="module">
+        import { supabase } from "../src/config.js";
+
         const formulario = document.getElementById("loginForm");
         const mensaje = document.getElementById("mensaje");
 
-        formulario.addEventListener("submit", function(event) {
+        formulario.addEventListener("submit", async function(event) {
             event.preventDefault();
 
-            mensaje.textContent =
-                "La pantalla está lista. El inicio de sesión se conectará con Supabase en la siguiente etapa.";
-        });
+            const correo =
+                document.getElementById("correo").value.trim();
 
-        document.getElementById("recuperar").addEventListener(
-            "click",
-            function(event) {
-                event.preventDefault();
+            const contrasena =
+                document.getElementById("contrasena").value;
+
+            mensaje.textContent = "Comprobando tus datos...";
+
+            // 1. Comprobar correo y contraseña.
+            const { data, error } =
+                await supabase.auth.signInWithPassword({
+                    email: correo,
+                    password: contrasena
+                });
+
+            if (error) {
+                mensaje.textContent =
+                    "No se pudo iniciar sesión. Comprueba tus datos y que hayas confirmado tu correo.";
+                return;
+            }
+
+            // 2. Consultar el rol guardado en profiles.
+            const { data: perfil, error: errorPerfil } =
+                await supabase
+                    .from("profiles")
+                    .select("role")
+                    .eq("id", data.user.id)
+                    .single();
+
+            if (errorPerfil || !perfil) {
+                await supabase.auth.signOut();
 
                 mensaje.textContent =
-                    "La recuperación de contraseña estará disponible al configurar Supabase Auth.";
+                    "No se pudo verificar tu perfil. Contacta al administrador.";
+
+                return;
             }
-        );
+
+            // 3. Redirigir según el rol real de la base de datos.
+            const paneles = {
+                estudiante: "estudiante.html",
+                docente: "docente.html",
+                administrador: "administrador.html"
+            };
+
+            const destino = paneles[perfil.role];
+
+            if (!destino) {
+                await supabase.auth.signOut();
+
+                mensaje.textContent =
+                    "Tu cuenta tiene un rol no reconocido.";
+
+                return;
+            }
+
+            window.location.href = destino;
+        });
     </script>
 
 </body>

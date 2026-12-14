@@ -65,12 +65,11 @@
                     required
                 >
 
-                <label for="rol">Tipo de cuenta</label>
-                <select id="rol" name="rol" required>
-                    <option value="">Selecciona una opción</option>
-                    <option value="estudiante">Estudiante</option>
-                    <option value="docente">Docente</option>
-                </select>
+                <p class="security-note">
+                    Las nuevas cuentas comienzan con el rol de estudiante.
+                    Los roles de docente y administrador son asignados
+                    por el administrador de SeguriCampus.
+                </p>
 
                 <p class="security-note">
                     Las cuentas de administrador serán creadas
@@ -102,12 +101,21 @@
         </section>
     </main>
 
-    <script>
+
+    <script type="module">
+        import { supabase } from "../src/config.js";
+
         const formulario = document.getElementById("registerForm");
         const mensaje = document.getElementById("mensaje");
 
-        formulario.addEventListener("submit", function(event) {
+        formulario.addEventListener("submit", async function(event) {
             event.preventDefault();
+
+            const nombre =
+                document.getElementById("nombre").value.trim();
+
+            const correo =
+                document.getElementById("correo").value.trim();
 
             const contrasena =
                 document.getElementById("contrasena").value;
@@ -120,10 +128,44 @@
                 return;
             }
 
-            mensaje.textContent =
-                "El formulario está preparado. El registro se conectará con Supabase en la siguiente etapa.";
+            if (contrasena.length < 8) {
+                mensaje.textContent =
+                    "La contraseña debe tener al menos 8 caracteres.";
+                return;
+            }
+
+            mensaje.textContent = "Creando tu cuenta...";
+
+            const { data, error } = await supabase.auth.signUp({
+                email: correo,
+                password: contrasena,
+                options: {
+                    data: {
+                        full_name: nombre
+                    },
+                    emailRedirectTo:
+                        window.location.origin + "/pages/login.html"
+                }
+            });
+
+            if (error) {
+                mensaje.textContent =
+                    "No se pudo crear la cuenta: " + error.message;
+                return;
+            }
+
+            if (data.session) {
+                mensaje.textContent =
+                    "Cuenta creada correctamente. Ya puedes iniciar sesión.";
+            } else {
+                mensaje.textContent =
+                    "Cuenta creada. Revisa tu correo y confirma tu dirección antes de iniciar sesión.";
+            }
+
+            formulario.reset();
         });
     </script>
+
 
 </body>
 </html>
