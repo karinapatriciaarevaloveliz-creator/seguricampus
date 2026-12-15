@@ -1460,6 +1460,12 @@ async function loadTasks() {
                 article.appendChild(detailsBox);
             }
 
+            // Formulario de entrega de la tarea
+            const submissionForm =
+                createTaskSubmissionForm(task.id, Boolean(submission));
+
+            article.appendChild(submissionForm);
+
             tasksList.appendChild(article);
 
         });
@@ -1476,6 +1482,150 @@ async function loadTasks() {
         `;
 
     }
+
+}
+
+// ==================================================
+// FASE 3: FORMULARIO DE ENTREGA DE TAREAS
+// ==================================================
+
+function createTaskSubmissionForm(taskId, isResubmission = false) {
+
+    const form = document.createElement("form");
+    form.className = "task-submission-form";
+    form.style.marginTop = "14px";
+    form.style.paddingTop = "14px";
+    form.style.borderTop = "1px solid #e2e8f0";
+    form.style.display = "flex";
+    form.style.flexDirection = "column";
+    form.style.gap = "8px";
+
+    // Campo: URL del archivo
+    const fileLabel = document.createElement("label");
+    fileLabel.textContent = "Enlace del archivo:";
+    fileLabel.style.fontWeight = "600";
+    fileLabel.style.fontSize = "14px";
+
+    const fileInput = document.createElement("input");
+    fileInput.type = "url";
+    fileInput.name = "file_url";
+    fileInput.placeholder = "https://...";
+    fileInput.required = true;
+    fileInput.style.width = "100%";
+    fileInput.style.padding = "10px";
+    fileInput.style.border = "1px solid #cbd5e1";
+    fileInput.style.borderRadius = "8px";
+    fileInput.style.fontFamily = "inherit";
+    fileInput.style.fontSize = "14px";
+
+    // Campo: Comentarios
+    const commentsLabel = document.createElement("label");
+    commentsLabel.textContent = "Comentarios (opcional):";
+    commentsLabel.style.fontWeight = "600";
+    commentsLabel.style.fontSize = "14px";
+
+    const commentsInput = document.createElement("textarea");
+    commentsInput.name = "comments";
+    commentsInput.placeholder =
+        "Escribe alguna observación sobre tu entrega...";
+    commentsInput.rows = 3;
+    commentsInput.maxLength = 2000;
+    commentsInput.style.width = "100%";
+    commentsInput.style.padding = "10px";
+    commentsInput.style.border = "1px solid #cbd5e1";
+    commentsInput.style.borderRadius = "8px";
+    commentsInput.style.fontFamily = "inherit";
+    commentsInput.style.fontSize = "14px";
+
+    // Botón de envío
+    const defaultButtonText = isResubmission
+        ? "Enviar nueva entrega"
+        : "Enviar tarea";
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.className = "primary-btn";
+    submitButton.textContent = defaultButtonText;
+    submitButton.style.alignSelf = "flex-start";
+    submitButton.style.marginTop = "4px";
+
+    form.appendChild(fileLabel);
+    form.appendChild(fileInput);
+    form.appendChild(commentsLabel);
+    form.appendChild(commentsInput);
+    form.appendChild(submitButton);
+
+    // Procesar envío
+    form.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        if (!currentUser || !currentUser.id) {
+            alert("Tu sesión no es válida. Inicia sesión nuevamente.");
+            return;
+        }
+
+        const fileUrl = fileInput.value.trim();
+        const comments = commentsInput.value.trim();
+
+        let parsedUrl;
+
+        try {
+            parsedUrl = new URL(fileUrl);
+        } catch (error) {
+            alert("Introduce un enlace válido.");
+            return;
+        }
+
+        if (parsedUrl.protocol !== "https:") {
+            alert("El enlace debe utilizar HTTPS.");
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Enviando...";
+
+        try {
+
+            const { error } = await supabase
+                .from("submissions")
+                .insert({
+                    task_id: taskId,
+                    student_id: currentUser.id,
+                    file_url: parsedUrl.href,
+                    comments: comments || null
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            alert("¡Tu tarea se envió correctamente!");
+
+            form.reset();
+
+            await loadTasks();
+
+        } catch (error) {
+
+            console.error(
+                "Error al enviar la tarea:",
+                error
+            );
+
+            alert(
+                "No se pudo enviar la tarea. " +
+                "Comprueba tu conexión e inténtalo nuevamente."
+            );
+
+            submitButton.disabled = false;
+            submitButton.textContent = defaultButtonText;
+
+        }
+
+    });
+
+    return form;
 
 }
 
