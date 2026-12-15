@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -11,7 +10,60 @@
 
     <link rel="stylesheet" href="styles/styles.css">
     <link rel="stylesheet" href="styles/responsive.css">
-    <link rel="stylesheet" href="styles/interiores.css">
+
+    <style>
+        .navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .navbar nav a {
+            text-decoration: none;
+        }
+
+        #acceso {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        #acceso .access-container {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        #acceso .access-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        #acceso .role-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        #acceso .role-links a {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        #acceso .role-links a:hover {
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+    </style>
 </head>
 
 <body>
@@ -19,31 +71,23 @@
     <!-- ENCABEZADO -->
     <header class="header">
         <div class="container navbar">
-            <div class="access-buttons">
-                <a href="pages/estudiante.html">Panel estudiante</a>
-                <a href="pages/docente.html">Panel docente</a>
-                <a href="pages/administrador.html">Panel administrador</a>
-            </div> 
-        <a href="#inicio" class="logo">
+            <a href="#inicio" class="logo">
                 <span class="logo-icon">S</span>
                 <span>SeguriCampus</span>
             </a>
 
             <nav>
-                <a href="index.html">Inicio</a>
-                <a href="#acerca">Acerca de</a>
+                <a href="#inicio">Inicio</a>
+                <a href="#nosotros">Acerca de</a>
                 <a href="#cursos">Cursos</a>
-                <a href="pages/login.html">Iniciar sesión</a>
                 <a href="pages/registro.html">Registrarse</a>
             </nav>
 
-            <a href="#acceso" class="btn btn-outline">
+            <a href="pages/login.html" class="btn btn-outline">
                 Iniciar sesión
             </a>
-
         </div>
     </header>
-
 
     <!-- PRESENTACIÓN PRINCIPAL -->
     <main>
@@ -52,7 +96,6 @@
             <div class="container hero-content">
 
                 <div class="hero-text">
-
                     <span class="tag">
                         EDUCACIÓN Y SEGURIDAD DIGITAL
                     </span>
@@ -74,11 +117,10 @@
                             Explorar cursos
                         </a>
 
-                        <a href="#acceso" class="btn btn-light">
+                        <a href="pages/login.html" class="btn btn-light">
                             Acceder a la plataforma
                         </a>
                     </div>
-
                 </div>
 
                 <div class="hero-visual">
@@ -94,7 +136,6 @@
 
             </div>
         </section>
-
 
         <!-- INFORMACIÓN -->
         <section class="section" id="nosotros">
@@ -114,7 +155,6 @@
                 </div>
 
                 <div class="features">
-
                     <article class="feature-card">
                         <div class="feature-icon">📚</div>
                         <h3>Aprendizaje</h3>
@@ -141,12 +181,10 @@
                             y conocimientos académicos.
                         </p>
                     </article>
-
                 </div>
 
             </div>
         </section>
-
 
         <!-- CURSOS -->
         <section class="section courses-section" id="cursos">
@@ -180,39 +218,38 @@
             </div>
         </section>
 
-
         <!-- ACCESO -->
         <section id="acceso" class="access">
-            <h2>Accede a SeguriCampus</h2>
-            <p>
-                Ingresa a tu entorno virtual o crea una cuenta
-                para comenzar tu aprendizaje.
-            </p>
+            <div class="access-container">
+                <h2>Accede a SeguriCampus</h2>
+                <p>
+                    Ingresa a tu entorno virtual o crea una cuenta
+                    para comenzar tu aprendizaje.
+                </p>
 
-            <div class="access-buttons">
-                <a href="pages/login.html" class="btn-primary">
-                    Iniciar sesión
-                </a>
+                <div class="access-buttons">
+                    <a href="pages/login.html" class="btn btn-primary">
+                        Iniciar sesión
+                    </a>
 
-                <a href="pages/registro.html" class="btn-secondary">
-                    Crear una cuenta
-                </a>
+                    <a href="pages/registro.html" class="btn btn-light">
+                        Crear una cuenta
+                    </a>
+                </div>
+
+                <div class="role-links">
+                    <a href="pages/estudiante.html">Panel estudiante</a>
+                    <a href="pages/docente.html">Panel docente</a>
+                    <a href="pages/administrador.html">Panel administrador</a>
+                </div>
             </div>
-            
-            <div class="access-buttons">
-                <a href="pages/estudiante.html">Panel estudiante</a>
-                <a href="pages/docente.html">Panel docente</a>
-                <a href="pages/administrador.html">Panel administrador</a>
-            </div>
-        </section>        
+        </section>
 
     </main>
-
 
     <!-- PIE DE PÁGINA -->
     <footer class="footer">
         <div class="container">
-
             <p>
                 © <span id="current-year"></span>
                 SeguriCampus
@@ -225,7 +262,6 @@
             <p>
                 Aprende hoy. Protege tu futuro.
             </p>
-
         </div>
     </footer>
 
