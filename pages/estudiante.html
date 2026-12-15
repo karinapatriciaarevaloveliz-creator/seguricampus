@@ -605,6 +605,14 @@
         <button class="nav-btn" data-section="progreso">
             📊 Mi progreso
         </button>
+
+        <button class="nav-btn" data-section="announcements-section">
+            📢 Anuncios
+        </button>
+
+        <button class="nav-btn" data-section="tasks-section">
+            📋 Mis tareas
+        </button>
     </aside>
 
     <main>
@@ -900,7 +908,42 @@
             </div>
 
         </section>
+        
+        <!-- ========================================= -->
+        <!-- FASE 3: ANUNCIOS -->
+        <!-- ========================================= -->
+        <section class="section" id="announcements-section">
 
+            <h1 class="page-title">📢 Anuncios del curso</h1>
+
+            <p class="subtitle">
+                Consulta las novedades y comunicaciones
+                publicadas por tus docentes.
+            </p>
+
+            <div id="announcements-list">
+                <p class="loading">Cargando anuncios...</p>
+            </div>
+
+        </section>
+
+        <!-- ========================================= -->
+        <!-- FASE 3: TAREAS -->
+        <!-- ========================================= -->
+        <section class="section" id="tasks-section">
+
+            <h1 class="page-title">📋 Mis tareas</h1>
+
+            <p class="subtitle">
+                Consulta las actividades asignadas y
+                revisa tus entregas.
+            </p>
+
+            <div id="tasks-list">
+                <p class="loading">Cargando tareas...</p>
+            </div>
+
+        </section>
         <div id="globalMessage" role="status" aria-live="polite"></div>
 
     </main>
