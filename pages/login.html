@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -25,7 +24,7 @@
                 Ingresa tus datos para acceder a SeguriCampus.
             </p>
 
-            <form id="loginForm">
+            <form id="loginForm" method="post">
                 <label for="correo">Correo electrónico</label>
                 <input
                     type="email"
@@ -53,7 +52,7 @@
                     <a href="#" id="recuperar">¿Olvidaste tu contraseña?</a>
                 </div>
 
-                <button type="submit" class="btn-primary full-button">
+                <button type="submit" id="btnLogin" class="btn-primary full-button">
                     Iniciar sesión
                 </button>
             </form>
@@ -64,20 +63,15 @@
                 ¿Todavía no tienes una cuenta?
                 <a href="registro.html">Regístrate aquí</a>
             </div>
-
-            <p class="demo-note">
-                Interfaz de demostración. El acceso real se conectará
-                posteriormente con Supabase.
-            </p>
         </section>
     </main>
-
 
     <script type="module">
         import { supabase } from "../src/config.js";
 
         const formulario = document.getElementById("loginForm");
         const mensaje = document.getElementById("mensaje");
+        const btnLogin = document.getElementById("btnLogin");
 
         formulario.addEventListener("submit", async function(event) {
             event.preventDefault();
@@ -88,57 +82,61 @@
             const contrasena =
                 document.getElementById("contrasena").value;
 
+            btnLogin.disabled = true;
+            btnLogin.textContent = "Comprobando...";
             mensaje.textContent = "Comprobando tus datos...";
 
-            // 1. Comprobar correo y contraseña.
-            const { data, error } =
-                await supabase.auth.signInWithPassword({
-                    email: correo,
-                    password: contrasena
-                });
+            try {
+                const { data, error } =
+                    await supabase.auth.signInWithPassword({
+                        email: correo,
+                        password: contrasena
+                    });
 
-            if (error) {
+                if (error) {
+                    mensaje.textContent =
+                        "No se pudo iniciar sesión. Comprueba tus datos y que hayas confirmado tu correo.";
+                    return;
+                }
+
+                const { data: perfil, error: errorPerfil } =
+                    await supabase
+                        .from("profiles")
+                        .select("role")
+                        .eq("id", data.user.id)
+                        .single();
+
+                if (errorPerfil || !perfil) {
+                    await supabase.auth.signOut();
+                    mensaje.textContent =
+                        "No se pudo verificar tu perfil. Contacta al administrador.";
+                    return;
+                }
+
+                const paneles = {
+                    estudiante: "estudiante.html",
+                    docente: "docente.html",
+                    administrador: "administrador.html"
+                };
+
+                const destino = paneles[perfil.role];
+
+                if (!destino) {
+                    await supabase.auth.signOut();
+                    mensaje.textContent =
+                        "Tu cuenta tiene un rol no reconocido.";
+                    return;
+                }
+
+                window.location.href = destino;
+            } catch (err) {
+                console.error("Error de acceso:", err);
                 mensaje.textContent =
-                    "No se pudo iniciar sesión. Comprueba tus datos y que hayas confirmado tu correo.";
-                return;
+                    "Error de conexión con el servidor. Inténtalo de nuevo.";
+            } finally {
+                btnLogin.disabled = false;
+                btnLogin.textContent = "Iniciar sesión";
             }
-
-            // 2. Consultar el rol guardado en profiles.
-            const { data: perfil, error: errorPerfil } =
-                await supabase
-                    .from("profiles")
-                    .select("role")
-                    .eq("id", data.user.id)
-                    .single();
-
-            if (errorPerfil || !perfil) {
-                await supabase.auth.signOut();
-
-                mensaje.textContent =
-                    "No se pudo verificar tu perfil. Contacta al administrador.";
-
-                return;
-            }
-
-            // 3. Redirigir según el rol real de la base de datos.
-            const paneles = {
-                estudiante: "estudiante.html",
-                docente: "docente.html",
-                administrador: "administrador.html"
-            };
-
-            const destino = paneles[perfil.role];
-
-            if (!destino) {
-                await supabase.auth.signOut();
-
-                mensaje.textContent =
-                    "Tu cuenta tiene un rol no reconocido.";
-
-                return;
-            }
-
-            window.location.href = destino;
         });
     </script>
 

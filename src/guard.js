@@ -1,4 +1,3 @@
-
 import { supabase } from "./config.js";
 
 const paneles = {
@@ -9,7 +8,6 @@ const paneles = {
 
 export async function requireRole(rolEsperado) {
 
-    // Comprobar si existe una sesión válida.
     const { data, error } = await supabase.auth.getUser();
 
     if (error || !data.user) {
@@ -17,7 +15,6 @@ export async function requireRole(rolEsperado) {
         return false;
     }
 
-    // Consultar el rol real del usuario.
     const { data: perfil, error: errorPerfil } =
         await supabase
             .from("profiles")
@@ -31,8 +28,6 @@ export async function requireRole(rolEsperado) {
         return false;
     }
 
-    // Si intenta abrir un panel que no le corresponde,
-    // lo enviamos a su propio panel.
     if (perfil.role !== rolEsperado) {
         window.location.replace(paneles[perfil.role]);
         return false;
@@ -43,7 +38,9 @@ export async function requireRole(rolEsperado) {
 
 export function setupLogout() {
 
-    const boton = document.getElementById("cerrarSesion");
+    const boton =
+        document.getElementById("cerrarSesion") ||
+        document.getElementById("logoutBtn");
 
     if (!boton) return;
 
