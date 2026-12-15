@@ -65,22 +65,8 @@ async function initialize() {
         await loadCourses();
         await loadHistory();
         await loadExistingCertificate();
-
-        await loadStudentProfile();
-        await loadCourses();
-        await loadHistory();
-        await loadExistingCertificate();
-        await loadAnnouncements();
-        await loadStudentProfile();
-        await loadCourses();
-        await loadHistory();
-        await loadExistingCertificate();
         await loadAnnouncements();
         await loadTasks();
-
-        showSection("inicio");
-
-        showSection("inicio");
 
         showSection("inicio");
 
@@ -123,252 +109,7 @@ async function loadStudentProfile() {
 // ==================================================
 
 function showSection(sectionId) {
-    if (sectionId === "tasks-section") {
-        loadTasks();
-    }
-    if (sectionId === "announcements-section") {
-        loadAnnouncements();
-    }
 
-    // ==================================================
-// FASE 3: CONSULTA DE TAREAS Y ENTREGAS
-// ==================================================
-
-async function loadTasks() {
-
-    const tasksList =
-        document.getElementById("tasks-list");
-
-    if (!tasksList) return;
-
-    tasksList.innerHTML =
-        "<p class='loading'>Cargando tareas...</p>";
-
-    try {
-
-        if (!currentUser || !currentCourse) {
-            tasksList.innerHTML =
-                "<p class='empty'>No se encontró el curso activo.</p>";
-            return;
-        }
-
-        // 1. Consultar tareas del curso
-        const { data: tasks, error: tasksError } =
-            await supabase
-                .from("tasks")
-                .select(`
-                    id,
-                    course_id,
-                    teacher_id,
-                    title,
-                    description,
-                    due_date,
-                    created_at
-                `)
-                .eq("course_id", currentCourse.id)
-                .order("created_at", {
-                    ascending: false
-                });
-
-        if (tasksError) {
-            throw tasksError;
-        }
-
-        // 2. Consultar entregas del estudiante
-        const { data: submissions, error: submissionsError } =
-            await supabase
-                .from("submissions")
-                .select(`
-                    id,
-                    task_id,
-                    student_id,
-                    file_url,
-                    comments,
-                    grade,
-                    submitted_at
-                `)
-                .eq("student_id", currentUser.id)
-                .order("submitted_at", {
-                    ascending: false
-                });
-
-        if (submissionsError) {
-            throw submissionsError;
-        }
-
-        // 3. Comprobar si existen tareas
-        if (!tasks || tasks.length === 0) {
-            tasksList.innerHTML = `
-                <p class="empty">No hay tareas asignadas actualmente.</p>
-            `;
-            return;
-        }
-
-        // 4. Indexar entrega más reciente por tarea
-        const submissionsByTask = new Map();
-
-        (submissions || []).forEach(submission => {
-            if (!submissionsByTask.has(submission.task_id)) {
-                submissionsByTask.set(
-                    submission.task_id,
-                    submission
-                );
-            }
-        });
-
-        // 5. Mostrar tareas
-        tasksList.innerHTML = "";
-
-        tasks.forEach(task => {
-
-            const submission =
-                submissionsByTask.get(task.id);
-
-            const article =
-                document.createElement("article");
-            article.className = "card task-card";
-            article.dataset.taskId = task.id;
-            article.style.marginBottom = "16px";
-
-            // Badge de estado
-            const statusBadge =
-                document.createElement("span");
-            statusBadge.className = submission
-                ? "status-badge passed"
-                : "status-badge";
-            statusBadge.textContent = submission
-                ? "✅ Entregada"
-                : "⏳ Pendiente de entrega";
-            statusBadge.style.marginBottom = "10px";
-            article.appendChild(statusBadge);
-
-            // Título
-            const title =
-                document.createElement("h3");
-            title.style.color = "var(--azul)";
-            title.style.marginBottom = "8px";
-            title.textContent = task.title;
-            article.appendChild(title);
-
-            // Descripción
-            const description =
-                document.createElement("p");
-            description.style.lineHeight = "1.6";
-            description.style.marginBottom = "10px";
-            description.style.whiteSpace = "pre-wrap";
-            description.textContent =
-                task.description || "Sin descripción.";
-            article.appendChild(description);
-
-            // Fecha límite
-            const dueDate =
-                document.createElement("p");
-            dueDate.style.fontSize = "14px";
-            dueDate.style.color = "#64748b";
-            dueDate.style.marginBottom = "10px";
-
-            if (task.due_date) {
-                dueDate.textContent =
-                    "Fecha límite: " +
-                    new Date(task.due_date)
-                        .toLocaleString("es-EC", {
-                            dateStyle: "long",
-                            timeStyle: "short"
-                        });
-            } else {
-                dueDate.textContent =
-                    "Sin fecha límite establecida.";
-            }
-
-            article.appendChild(dueDate);
-
-            // Información de la entrega si existe
-            if (submission) {
-
-                const detailsBox =
-                    document.createElement("div");
-                detailsBox.className = "info";
-
-                const submittedDate =
-                    document.createElement("p");
-                submittedDate.textContent =
-                    "Entregada el: " +
-                    new Date(submission.submitted_at)
-                        .toLocaleString("es-EC");
-                detailsBox.appendChild(submittedDate);
-
-                if (submission.file_url) {
-                    try {
-                        const parsedUrl =
-                            new URL(submission.file_url);
-
-                        if (
-                            parsedUrl.protocol === "https:" ||
-                            parsedUrl.protocol === "http:"
-                        ) {
-                            const linkWrapper =
-                                document.createElement("p");
-                            linkWrapper.style.marginTop = "6px";
-
-                            const fileLink =
-                                document.createElement("a");
-                            fileLink.href = parsedUrl.href;
-                            fileLink.textContent =
-                                "📎 Consultar archivo entregado";
-                            fileLink.target = "_blank";
-                            fileLink.rel =
-                                "noopener noreferrer";
-                            fileLink.style.fontWeight = "bold";
-                            fileLink.style.color = "var(--azul)";
-
-                            linkWrapper.appendChild(fileLink);
-                            detailsBox.appendChild(linkWrapper);
-                        }
-                    } catch (err) {
-                        console.warn("URL de entrega no válida.");
-                    }
-                }
-
-                if (submission.comments) {
-                    const comments =
-                        document.createElement("p");
-                    comments.style.marginTop = "6px";
-                    comments.textContent =
-                        "Tus comentarios: " +
-                        submission.comments;
-                    detailsBox.appendChild(comments);
-                }
-
-                const grade =
-                    document.createElement("p");
-                grade.style.marginTop = "6px";
-                grade.style.fontWeight = "bold";
-                grade.textContent = submission.grade !== null
-                    ? "Calificación: " + submission.grade + " / 100"
-                    : "Calificación pendiente.";
-                detailsBox.appendChild(grade);
-
-                article.appendChild(detailsBox);
-            }
-
-            tasksList.appendChild(article);
-
-        });
-
-    } catch (error) {
-
-        console.error(
-            "Error al cargar tareas:",
-            error
-        );
-
-        tasksList.innerHTML = `
-            <p class="error">No se pudieron cargar las tareas. Inténtalo nuevamente.</p>
-        `;
-
-    }
-
-}
     document.querySelectorAll(".section")
         .forEach(section => {
             section.classList.remove("active");
@@ -400,6 +141,14 @@ async function loadTasks() {
 
     if (sectionId === "modulos") {
         renderModules();
+    }
+
+    if (sectionId === "announcements-section") {
+        loadAnnouncements();
+    }
+
+    if (sectionId === "tasks-section") {
+        loadTasks();
     }
 }
 
@@ -1484,6 +1233,246 @@ async function loadAnnouncements() {
 
         announcementsList.innerHTML = `
             <p class="error">No se pudieron cargar los anuncios. Inténtalo nuevamente.</p>
+        `;
+
+    }
+
+}
+
+// ==================================================
+// FASE 3: CONSULTA DE TAREAS Y ENTREGAS
+// ==================================================
+
+async function loadTasks() {
+
+    const tasksList =
+        document.getElementById("tasks-list");
+
+    if (!tasksList) return;
+
+    tasksList.innerHTML =
+        "<p class='loading'>Cargando tareas...</p>";
+
+    try {
+
+        if (!currentUser || !currentCourse) {
+            tasksList.innerHTML =
+                "<p class='empty'>No se encontró el curso activo.</p>";
+            return;
+        }
+
+        // 1. Consultar tareas del curso
+        const { data: tasks, error: tasksError } =
+            await supabase
+                .from("tasks")
+                .select(`
+                    id,
+                    course_id,
+                    teacher_id,
+                    title,
+                    description,
+                    due_date,
+                    created_at
+                `)
+                .eq("course_id", currentCourse.id)
+                .order("created_at", {
+                    ascending: false
+                });
+
+        if (tasksError) {
+            throw tasksError;
+        }
+
+        // 2. Consultar entregas del estudiante
+        const { data: submissions, error: submissionsError } =
+            await supabase
+                .from("submissions")
+                .select(`
+                    id,
+                    task_id,
+                    student_id,
+                    file_url,
+                    comments,
+                    grade,
+                    submitted_at
+                `)
+                .eq("student_id", currentUser.id)
+                .order("submitted_at", {
+                    ascending: false
+                });
+
+        if (submissionsError) {
+            throw submissionsError;
+        }
+
+        // 3. Comprobar si existen tareas
+        if (!tasks || tasks.length === 0) {
+            tasksList.innerHTML = `
+                <p class="empty">No hay tareas asignadas actualmente.</p>
+            `;
+            return;
+        }
+
+        // 4. Indexar entrega más reciente por tarea
+        const submissionsByTask = new Map();
+
+        (submissions || []).forEach(submission => {
+            if (!submissionsByTask.has(submission.task_id)) {
+                submissionsByTask.set(
+                    submission.task_id,
+                    submission
+                );
+            }
+        });
+
+        // 5. Mostrar tareas
+        tasksList.innerHTML = "";
+
+        tasks.forEach(task => {
+
+            const submission =
+                submissionsByTask.get(task.id);
+
+            const article =
+                document.createElement("article");
+            article.className = "card task-card";
+            article.dataset.taskId = task.id;
+            article.style.marginBottom = "16px";
+
+            // Badge de estado
+            const statusBadge =
+                document.createElement("span");
+            statusBadge.className = submission
+                ? "status-badge passed"
+                : "status-badge";
+            statusBadge.textContent = submission
+                ? "✅ Entregada"
+                : "⏳ Pendiente de entrega";
+            statusBadge.style.marginBottom = "10px";
+            article.appendChild(statusBadge);
+
+            // Título
+            const title =
+                document.createElement("h3");
+            title.style.color = "var(--azul)";
+            title.style.marginBottom = "8px";
+            title.textContent = task.title;
+            article.appendChild(title);
+
+            // Descripción
+            const description =
+                document.createElement("p");
+            description.style.lineHeight = "1.6";
+            description.style.marginBottom = "10px";
+            description.style.whiteSpace = "pre-wrap";
+            description.textContent =
+                task.description || "Sin descripción.";
+            article.appendChild(description);
+
+            // Fecha límite
+            const dueDate =
+                document.createElement("p");
+            dueDate.style.fontSize = "14px";
+            dueDate.style.color = "#64748b";
+            dueDate.style.marginBottom = "10px";
+
+            if (task.due_date) {
+                dueDate.textContent =
+                    "Fecha límite: " +
+                    new Date(task.due_date)
+                        .toLocaleString("es-EC", {
+                            dateStyle: "long",
+                            timeStyle: "short"
+                        });
+            } else {
+                dueDate.textContent =
+                    "Sin fecha límite establecida.";
+            }
+
+            article.appendChild(dueDate);
+
+            // Información de la entrega si existe
+            if (submission) {
+
+                const detailsBox =
+                    document.createElement("div");
+                detailsBox.className = "info";
+
+                const submittedDate =
+                    document.createElement("p");
+                submittedDate.textContent =
+                    "Entregada el: " +
+                    new Date(submission.submitted_at)
+                        .toLocaleString("es-EC");
+                detailsBox.appendChild(submittedDate);
+
+                if (submission.file_url) {
+                    try {
+                        const parsedUrl =
+                            new URL(submission.file_url);
+
+                        if (
+                            parsedUrl.protocol === "https:" ||
+                            parsedUrl.protocol === "http:"
+                        ) {
+                            const linkWrapper =
+                                document.createElement("p");
+                            linkWrapper.style.marginTop = "6px";
+
+                            const fileLink =
+                                document.createElement("a");
+                            fileLink.href = parsedUrl.href;
+                            fileLink.textContent =
+                                "📎 Consultar archivo entregado";
+                            fileLink.target = "_blank";
+                            fileLink.rel =
+                                "noopener noreferrer";
+                            fileLink.style.fontWeight = "bold";
+                            fileLink.style.color = "var(--azul)";
+
+                            linkWrapper.appendChild(fileLink);
+                            detailsBox.appendChild(linkWrapper);
+                        }
+                    } catch (err) {
+                        console.warn("URL de entrega no válida.");
+                    }
+                }
+
+                if (submission.comments) {
+                    const comments =
+                        document.createElement("p");
+                    comments.style.marginTop = "6px";
+                    comments.textContent =
+                        "Tus comentarios: " +
+                        submission.comments;
+                    detailsBox.appendChild(comments);
+                }
+
+                const grade =
+                    document.createElement("p");
+                grade.style.marginTop = "6px";
+                grade.style.fontWeight = "bold";
+                grade.textContent = submission.grade !== null
+                    ? "Calificación: " + submission.grade + " / 100"
+                    : "Calificación pendiente.";
+                detailsBox.appendChild(grade);
+
+                article.appendChild(detailsBox);
+            }
+
+            tasksList.appendChild(article);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Error al cargar tareas:",
+            error
+        );
+
+        tasksList.innerHTML = `
+            <p class="error">No se pudieron cargar las tareas. Inténtalo nuevamente.</p>
         `;
 
     }
