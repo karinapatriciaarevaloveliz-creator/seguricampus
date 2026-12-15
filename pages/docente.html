@@ -3,33 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel del docente | SeguriCampus</title>
-    <link rel="stylesheet" href="../styles/interiores.css">
+    <title>SeguriCampus | Panel del docente</title>
+
     <style>
+        :root {
+            --azul: #123e70;
+            --azul-claro: #eaf2fb;
+            --naranja: #f47721;
+            --fondo: #f4f6fa;
+            --texto: #263445;
+            --blanco: #ffffff;
+            --borde: #dce3ec;
+            --verde: #198754;
+            --verde-claro: #e8f5ed;
+            --rojo: #dc3545;
+            --gris: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .topbar {
+            background: var(--azul);
+            color: white;
+            padding: 17px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .brand span {
+            color: #ff9b4a;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            border: 1px solid white;
+            background: transparent;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 7px;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: var(--azul);
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 65px);
+        }
+
+        .sidebar {
+            width: 235px;
+            background: white;
+            padding: 25px 15px;
+            border-right: 1px solid var(--borde);
+            flex-shrink: 0;
+        }
+
+        .sidebar h3 {
+            font-size: 13px;
+            color: #8290a0;
+            margin: 0 10px 15px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            border-radius: 7px;
+            color: var(--texto);
+            margin-bottom: 5px;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: var(--azul-claro);
+            color: var(--azul);
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 25px;
+            color: var(--azul);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #123e70, #2369a8);
+            color: white;
+            padding: 30px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 10px;
+            font-size: 25px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 11px;
+            border: 1px solid var(--borde);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card h3 {
+            color: var(--azul);
+            line-height: 1.4;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .primary-btn {
+            background: var(--azul);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            margin-top: auto;
+            width: fit-content;
+        }
+
+        .primary-btn:hover {
+            background: #20558d;
+        }
+
         .teacher-task-card {
             background: #ffffff;
-            border: 1px solid #dce3ec;
-            border-radius: 12px;
-            padding: 20px;
-            margin: 16px 0;
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 22px;
+            margin-bottom: 18px;
         }
 
         .teacher-task-card h3 {
-            margin-top: 0;
-            color: #173b67;
+            color: var(--azul);
+            margin-bottom: 8px;
+        }
+
+        .teacher-task-card > p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.6;
         }
 
         .submission-card {
             background: #f8fafc;
-            border: 1px solid #e1e7ef;
+            border: 1px solid var(--borde);
             border-radius: 10px;
-            padding: 16px;
+            padding: 18px;
             margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .submission-card h4 {
-            margin: 0 0 8px;
-            color: #123e70;
+            color: var(--azul);
+            font-size: 16px;
+        }
+
+        .submission-card a {
+            color: var(--azul);
+            font-weight: bold;
+            text-decoration: none;
+            width: fit-content;
+        }
+
+        .submission-card a:hover {
+            text-decoration: underline;
         }
 
         .grade-form {
@@ -37,11 +251,19 @@
             flex-direction: column;
             gap: 8px;
             max-width: 320px;
-            margin-top: 12px;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--borde);
+        }
+
+        .grade-form label {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--texto);
         }
 
         .grade-form input {
-            padding: 10px;
+            padding: 10px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 7px;
             font: inherit;
@@ -50,99 +272,194 @@
         .grade-form button {
             border: none;
             border-radius: 7px;
-            padding: 10px 15px;
-            background: #1769aa;
+            padding: 11px 16px;
+            background: var(--azul);
             color: #ffffff;
             font: inherit;
-            cursor: pointer;
+            width: fit-content;
+        }
+
+        .grade-form button:hover {
+            background: #20558d;
         }
 
         .grade-form button:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
+
+        @media (max-width: 800px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--borde);
+                padding: 10px;
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .sidebar h3 {
+                display: none;
+            }
+
+            .nav-btn {
+                white-space: nowrap;
+                width: auto;
+                margin: 0;
+            }
+
+            main {
+                padding: 20px 14px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-<div class="dashboard">
+<header class="topbar">
+    <div class="brand" data-go="inicio">
+        Seguri<span>Campus</span>
+    </div>
 
-    <header class="dashboard-header">
-        <a href="../index.html"><strong>SeguriCampus</strong></a>
-        <span>Panel del docente</span>
-        <a href="login.html" id="cerrarSesion">Cerrar sesión</a>
-    </header>
+    <div class="topbar-right">
+        <span id="teacher-name">Docente</span>
+        <button class="logout-btn" id="logoutBtn">
+            Cerrar sesión
+        </button>
+    </div>
+</header>
 
-    <main class="dashboard-content">
+<div class="layout">
 
-        <h1>Panel del docente</h1>
-        <p id="teacher-name">Cargando información...</p>
-        <p>Administra tus cursos y acompaña el aprendizaje de tus estudiantes.</p>
+    <aside class="sidebar">
+        <h3>Menú docente</h3>
 
-        <section class="dashboard-grid">
+        <button class="nav-btn active" data-section="inicio">
+            🏠 Inicio
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Mis cursos</h3>
-                <p>Consulta y organiza tus asignaturas.</p>
-                <a href="#cursos">Administrar cursos →</a>
-            </article>
+        <button class="nav-btn" data-section="cursos">
+            📚 Mis cursos
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Módulos</h3>
-                <p>Organiza los contenidos de cada curso.</p>
-                <a href="#modulos">Gestionar módulos →</a>
-            </article>
+        <button class="nav-btn" data-section="modulos">
+            📖 Módulos
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Tareas</h3>
-                <p>Publica actividades para tus estudiantes.</p>
-                <a href="#tareas">Gestionar tareas →</a>
-            </article>
+        <button class="nav-btn" data-section="tareas">
+            📋 Tareas
+        </button>
 
-            <article class="dashboard-card">
-                <h3>Calificaciones</h3>
-                <p>Revisa entregas y registra retroalimentación.</p>
-                <a href="#calificaciones">Revisar trabajos →</a>
-            </article>
+        <button class="nav-btn" data-section="calificaciones">
+            ✅ Calificaciones
+        </button>
+    </aside>
 
-        </section>
+    <main>
 
-        <section class="dashboard-section" id="cursos">
-            <h2>Mis cursos</h2>
-            <ul>
-                <li>Ética, Legislación y Ciudadanía Digital</li>
-                <li>Seguridad Informática</li>
-            </ul>
-        </section>
-
-        <section class="dashboard-section" id="modulos">
-            <h2>Administración de módulos</h2>
-            <p>Aquí podrás publicar y organizar los contenidos de tus cursos.</p>
-        </section>
-
-        <section class="dashboard-section" id="tareas">
-            <h2>Publicación de tareas</h2>
-            <p>Aquí podrás crear actividades y establecer fechas de entrega.</p>
-        </section>
-
-        <section class="dashboard-section" id="calificaciones">
-            <div id="teacher-submissions-section">
-                <h2>📚 Entregas de los estudiantes</h2>
+        <!-- INICIO -->
+        <section id="inicio" class="section active">
+            <div class="welcome">
+                <h1>Panel de Gestión Docente</h1>
                 <p>
-                    Consulta las actividades entregadas por tus
-                    estudiantes y registra sus calificaciones.
+                    Administra tus asignaturas, acompaña el aprendizaje de tus
+                    estudiantes y califica sus actividades entregadas.
                 </p>
-                <div id="teacher-submissions-list" aria-live="polite">
-                    <p>Cargando entregas...</p>
-                </div>
+            </div>
+
+            <div class="cards-grid">
+                <article class="card">
+                    <h3>Mis cursos</h3>
+                    <p>Consulta y organiza tus asignaturas asignadas.</p>
+                    <button class="primary-btn" data-go="cursos">Administrar cursos</button>
+                </article>
+
+                <article class="card">
+                    <h3>Módulos</h3>
+                    <p>Organiza los contenidos académicos de cada curso.</p>
+                    <button class="primary-btn" data-go="modulos">Gestionar módulos</button>
+                </article>
+
+                <article class="card">
+                    <h3>Tareas</h3>
+                    <p>Consulta las actividades publicadas para tus estudiantes.</p>
+                    <button class="primary-btn" data-go="tareas">Ver tareas</button>
+                </article>
+
+                <article class="card">
+                    <h3>Calificaciones</h3>
+                    <p>Revisa entregas recibidas y registra notas de 0 a 100.</p>
+                    <button class="primary-btn" data-go="calificaciones">Revisar trabajos</button>
+                </article>
+            </div>
+        </section>
+
+        <!-- CURSOS -->
+        <section id="cursos" class="section">
+            <h1 class="page-title">Mis cursos</h1>
+            <p class="subtitle">Asignaturas activas bajo tu gestión académica.</p>
+
+            <div class="cards-grid">
+                <article class="card">
+                    <h3>Ética, Legislación y Ciudadanía Digital</h3>
+                    <p>Curso principal con 6 módulos evaluables, examen final y certificación.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Seguridad Informática</h3>
+                    <p>Asignatura complementaria en preparación.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- MÓDULOS -->
+        <section id="modulos" class="section">
+            <h1 class="page-title">Administración de módulos</h1>
+            <p class="subtitle">Estructura de contenidos publicada en Supabase.</p>
+
+            <div class="card">
+                <h3>Gestión de contenidos</h3>
+                <p>
+                    Los módulos y bancos de preguntas se encuentran sincronizados con
+                    la base de datos institucional de SeguriCampus.
+                </p>
+            </div>
+        </section>
+
+        <!-- TAREAS -->
+        <section id="tareas" class="section">
+            <h1 class="page-title">Publicación de tareas</h1>
+            <p class="subtitle">Actividades asignadas a los estudiantes.</p>
+
+            <div class="card">
+                <h3>Actividades activas</h3>
+                <p>
+                    Para revisar y calificar las entregas enviadas por los estudiantes en cada tarea,
+                    dirígete a la sección de calificaciones.
+                </p>
+                <button class="primary-btn" data-go="calificaciones">Ir a calificaciones</button>
+            </div>
+        </section>
+
+        <!-- CALIFICACIONES -->
+        <section id="calificaciones" class="section">
+            <h1 class="page-title">📚 Entregas de los estudiantes</h1>
+            <p class="subtitle">
+                Consulta las actividades entregadas por tus estudiantes y registra sus calificaciones.
+            </p>
+
+            <div id="teacher-submissions-list" aria-live="polite">
+                <p>Cargando entregas...</p>
             </div>
         </section>
 
     </main>
-
-    <footer class="dashboard-footer">
-        SeguriCampus · Panel de gestión docente
-    </footer>
 
 </div>
 

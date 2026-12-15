@@ -9,7 +9,47 @@ let currentUser = null;
 let currentProfile = null;
 
 // ==================================================
-// 2. INICIALIZACIÓN
+// 2. NAVEGACIÓN ENTRE SECCIONES
+// ==================================================
+
+function showSection(sectionId) {
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    target.classList.add("active");
+
+    const navBtn = document.querySelector(`.nav-btn[data-section="${sectionId}"]`);
+    if (navBtn) {
+        navBtn.classList.add("active");
+    }
+
+    if (sectionId === "calificaciones") {
+        loadTeacherSubmissions();
+    }
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        showSection(button.dataset.section);
+    });
+});
+
+document.querySelectorAll("[data-go]").forEach(element => {
+    element.addEventListener("click", () => {
+        showSection(element.dataset.go);
+    });
+});
+
+// ==================================================
+// 3. INICIALIZACIÓN
 // ==================================================
 
 async function initDocente() {
@@ -28,7 +68,6 @@ async function initDocente() {
 
         currentUser = data.user;
 
-        // Obtener perfil del docente
         const { data: profile, error: profileError } = await supabase
             .from("profiles")
             .select("id, full_name, role")
@@ -47,8 +86,7 @@ async function initDocente() {
 
         const teacherName = document.getElementById("teacher-name");
         if (teacherName) {
-            teacherName.textContent =
-                "Bienvenido, " + (profile.full_name || "Docente");
+            teacherName.textContent = profile.full_name || "Docente";
         }
 
         await loadTeacherSubmissions();
@@ -65,7 +103,7 @@ async function initDocente() {
 }
 
 // ==================================================
-// 3. CARGAR TAREAS Y ENTREGAS
+// 4. CARGAR TAREAS Y ENTREGAS
 // ==================================================
 
 async function loadTeacherSubmissions() {
@@ -79,7 +117,6 @@ async function loadTeacherSubmissions() {
             throw new Error("No existe una sesión docente activa.");
         }
 
-        // Consultar tareas del docente
         const { data: tasks, error: tasksError } = await supabase
             .from("tasks")
             .select(`
@@ -103,7 +140,6 @@ async function loadTeacherSubmissions() {
 
         const taskIds = tasks.map(task => task.id);
 
-        // Consultar entregas recibidas
         const { data: submissions, error: submissionsError } = await supabase
             .from("submissions")
             .select(`
@@ -122,7 +158,6 @@ async function loadTeacherSubmissions() {
 
         const allSubmissions = submissions || [];
 
-        // Consultar nombres de los estudiantes desde profiles
         const studentIds = [
             ...new Set(allSubmissions.map(item => item.student_id))
         ];
@@ -147,7 +182,6 @@ async function loadTeacherSubmissions() {
             }
         }
 
-        // Agrupar entregas por tarea
         const submissionsByTask = new Map();
 
         allSubmissions.forEach(submission => {
@@ -157,10 +191,9 @@ async function loadTeacherSubmissions() {
             submissionsByTask.get(submission.task_id).push(submission);
         });
 
-        // Mostrar tareas y entregas
         tasks.forEach(task => {
             const taskCard = document.createElement("article");
-            taskCard.className = "card teacher-task-card";
+            taskCard.className = "teacher-task-card";
             taskCard.dataset.taskId = task.id;
 
             const title = document.createElement("h3");
@@ -172,6 +205,7 @@ async function loadTeacherSubmissions() {
             const deliveries = submissionsByTask.get(task.id) || [];
 
             const count = document.createElement("p");
+            count.style.fontWeight = "bold";
             count.textContent = "Entregas recibidas: " + deliveries.length;
 
             taskCard.appendChild(title);
@@ -211,31 +245,24 @@ async function loadTeacherSubmissions() {
 }
 
 // ==================================================
-// 4. CREAR TARJETA DE ENTREGA Y CALIFICACIÓN
+// 5. CREAR TARJETA DE ENTREGA Y CALIFICACIÓN
 // ==================================================
 
 function createTeacherSubmissionCard(submission, studentName) {
     const card = document.createElement("div");
-    card.className = "card submission-card";
+    card.className = "submission-card";
     card.dataset.submissionId = submission.id;
 
-    // Nombre del estudiante
     const name = document.createElement("h4");
     name.textContent = studentName;
     card.appendChild(name);
 
-    // Fecha de entrega
     const date = document.createElement("p");
     date.textContent = submission.submitted_at
         ? "Entregada el: " +
           new Date(submission.submitted_at).toLocaleString("es-EC")
         : "Fecha no disponible.";
     card.appendChild(date);
-
-    // Archivo
-    const fileTitle = document.createElement("p");
-    fileTitle.textContent = "Archivo entregado:";
-    card.appendChild(fileTitle);
 
     if (submission.file_url) {
         try {
@@ -244,7 +271,7 @@ function createTeacherSubmissionCard(submission, studentName) {
             if (fileUrl.protocol === "https:") {
                 const link = document.createElement("a");
                 link.href = fileUrl.href;
-                link.textContent = "Abrir archivo del estudiante";
+                link.textContent = "📎 Abrir archivo del estudiante";
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
                 card.appendChild(link);
@@ -264,21 +291,19 @@ function createTeacherSubmissionCard(submission, studentName) {
         card.appendChild(noFile);
     }
 
-    // Comentarios
     const comments = document.createElement("p");
     comments.textContent =
         "Comentarios: " + (submission.comments || "Sin comentarios.");
     card.appendChild(comments);
 
-    // Calificación actual
     const gradeStatus = document.createElement("p");
+    gradeStatus.style.fontWeight = "bold";
     gradeStatus.textContent =
         submission.grade !== null
-            ? "Calificación: " + submission.grade + "/100"
+            ? "Calificación actual: " + submission.grade + " / 100"
             : "Pendiente de calificación.";
     card.appendChild(gradeStatus);
 
-    // Formulario de calificación
     const form = document.createElement("form");
     form.className = "grade-form";
 
@@ -302,7 +327,6 @@ function createTeacherSubmissionCard(submission, studentName) {
     form.appendChild(input);
     form.appendChild(button);
 
-    // Actualizar calificación
     form.addEventListener("submit", async event => {
         event.preventDefault();
 
@@ -356,7 +380,7 @@ function createTeacherSubmissionCard(submission, studentName) {
 }
 
 // ==================================================
-// 5. INICIAR PANEL
+// 6. INICIAR PANEL
 // ==================================================
 
 initDocente();
